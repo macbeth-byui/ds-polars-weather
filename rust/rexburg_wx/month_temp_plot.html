@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+        <script src="https://cdn.plot.ly/plotly-3.0.1.min.js"></script>
+        
+</head>
+
+<body>
+    <div>
+        <div id="plotly-html-element" class="plotly-graph-div" style="height:100%; width:100%;"></div>
+
+        <script type="module">
+            const graph_div = document.getElementById("plotly-html-element");
+            await Plotly.newPlot(graph_div, {"data":[{"type":"scatter","name":"Max Temp","mode":"lines+markers","x":[1,2,3,4,5,6,7,8,9,10,11,12],"y":[54.0,54.0,72.0,85.0,92.0,96.0,99.0,99.0,98.0,85.0,71.0,54.0],"marker":{"color":"red"}},{"type":"scatter","name":"Avg Max Temp","mode":"lines+markers","x":[1,2,3,4,5,6,7,8,9,10,11,12],"y":[27.83181225554107,31.901569186875893,44.774739583333336,56.07219251336898,65.97269180754226,75.81940700808626,86.64089121887287,84.7845953002611,74.06834030683403,58.369770580296894,42.37465181058496,30.024258760107816],"marker":{"color":"magenta"}},{"type":"scatter","name":"Avg Min Temp","mode":"lines+markers","x":[1,2,3,4,5,6,7,8,9,10,11,12],"y":[12.182529335071708,14.10413694721826,24.0625,31.53342245989305,39.39791937581274,46.76145552560647,52.07994757536042,50.07180156657964,41.68200836820084,32.446693657219974,23.077994428969358,14.358490566037736],"marker":{"color":"cyan"}},{"type":"scatter","name":"Min Temp","mode":"lines+markers","x":[1,2,3,4,5,6,7,8,9,10,11,12],"y":[-27.0,-21.0,-13.0,10.0,22.0,31.0,37.0,33.0,21.0,-2.0,-6.0,-18.0],"marker":{"color":"blue"}}],"layout":{"title":{"text":"Temperature by Month"},"xaxis":{"title":{"text":"Month"},"range":[1.0,12.0],"tick0":1.0,"dtick":1.0,"showgrid":true},"yaxis":{"title":{"text":"Temperature"}}},"config":{},"frames":null});
+        </script>
+    </div>
+</body>
+
+</html>

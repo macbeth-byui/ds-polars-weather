@@ -1,0 +1,16 @@
+[package]
+name = "rexburg_wx"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+plotly = "0.13.5"
+polars = { version = "0.51.0", features = [
+        "lazy",          # Lazy API (Expr, col, lit, filter, etc.)
+        "is_in",         # Enables .is_in() method
+        "strings",       # Enables .str() namespace
+        "regex",         # Needed if you use regex patterns in .contains(...)
+        "dtype-date",    # DATE dtype support
+        "dtype-datetime",# DATETIME dtype support -> enables .dt()
+        "dtype-struct",
+    ]}

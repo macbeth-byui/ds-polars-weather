@@ -1,0 +1,139 @@
+<!-- To generate Jupyter Notebook: quarto convert rexburg_wx.qmd -->
+
+# Rexburg Weather Analysis
+
+The maximum and minimum temperatures for Rexburg, Idaho, USA are shown in the analysis below.  Rexburg is located 
+at 43°49′34″ N 111°47′02″ W at an elevation of 4862 feet.  The observations were collected from the Rexburg-Madison 
+County Airport.
+
+Source of the data:
+* [National Centers for Environmental Information](https://www.ncei.noaa.gov) - 10/27/2025 - [rexburg_wx.csv](rexburg_wx.csv)
+
+The data is processed using `polar` and is graphed using `plotly`
+
+## Load Data
+
+```{python}
+import polars as pl
+import plotly.graph_objects as go
+
+df = pl.read_csv("rexburg_wx.csv", try_parse_dates=True)
+df
+```
+
+## Select Rows
+
+```{python}
+df = df.select(
+    pl.col("DATE").dt.year().alias("YEAR"),
+    pl.col("DATE").dt.month().alias("MONTH"),
+    pl.col("TMIN"),
+    pl.col("TMIN_ATTRIBUTES"),
+    pl.col("TMAX"),
+    pl.col("TMAX_ATTRIBUTES"),
+)
+df
+```
+
+## Filter Data
+
+Several temperature (TMIN, TMAX) observations were marked with errors using TMIN_ATTRIBUTES
+and TMAX_ATTRIBUTES (see [descriptions](https://www.ncei.noaa.gov/data/daily-summaries/doc/GHCND_documentation.pdf)).  
+When an observation is marked with an error, it has been removed from the analysis.
+
+Additionally, it was observed that there was a large gap between 2013 and 2014.  These years have been removed.
+1998 was removed since it was only a partial year.  The current year 2025 was included.
+
+```{python}
+df = df.filter(
+    ~pl.col("TMIN_ATTRIBUTES").str.contains(r"[GDMNST]"),
+    ~pl.col("TMAX_ATTRIBUTES").str.contains(r"[GDMNST]"),
+    ~pl.col("YEAR").is_in([1998, 2013, 2014]),
+)
+df
+```
+
+## Create Monthly Statistics
+
+```{python}
+df_month = df.with_columns(
+).group_by(
+    pl.col("MONTH"),
+).agg(
+    pl.col("TMAX").mean().round(2).alias("TMAX-AVG"),
+    pl.col("TMIN").mean().round(2).alias("TMIN-AVG"),
+    pl.col("TMAX").max(),
+    pl.col("TMIN").min(),
+).sort(
+    "MONTH",
+)
+df_month
+```
+
+## Create Yearly Statistics
+
+```{python}
+df_year = df.with_columns(
+).group_by(
+    pl.col("YEAR"),
+).agg(
+    pl.col("TMAX").mean().round(2).alias("TMAX-AVG"),
+    pl.col("TMIN").mean().round(2).alias("TMIN-AVG"),
+    pl.col("TMAX").max(),
+    pl.col("TMIN").min(),
+).sort(
+    "YEAR",
+)
+df_year
+```
+
+## Generate Graph for Monthly Statistics
+
+```{python}
+fig_month = go.Figure()
+lines = (("Max Temp", "TMAX", "red"),
+         ("Avg Max Temp", "TMAX-AVG", "magenta"),
+         ("Avg Min Temp", "TMIN-AVG", "cyan"),
+         ("Min Temp", "TMIN", "blue"))
+
+for name, col, color in lines:
+    fig_month.add_trace(
+        go.Scatter(
+            x=df_month['MONTH'].to_list(), 
+            y=df_month[col].to_list(), 
+            mode="lines+markers",
+            name=name, 
+            line=dict(color=color, width=2)))
+fig_month.update_layout(
+    title = 'Temperature by Month',
+    xaxis_title = 'Month',
+    yaxis_title = 'Temperature',
+    xaxis=dict(tickmode="linear", tick0=1, dtick=1, range=[1, 12])
+)
+fig_month
+```
+
+## Generate Graph for Yearly Statistics
+
+```{python}
+fig_year = go.Figure()
+lines = (("Max Temp", "TMAX", "red"),
+         ("Avg Max Temp", "TMAX-AVG", "magenta"),
+         ("Avg Min Temp", "TMIN-AVG", "cyan"),
+         ("Min Temp", "TMIN", "blue"))
+
+for name, col, color in lines:
+    fig_year.add_trace(
+        go.Scatter(
+            x=df_year['YEAR'].to_list(), 
+            y=df_year[col].to_list(), 
+            mode="lines+markers",
+            name=name, 
+            line=dict(color=color, width=2)))
+fig_year.update_layout(
+    title = 'Temperature by Year',
+    xaxis_title = 'Year',
+    yaxis_title = 'Temperature',
+)
+fig_year
+```
